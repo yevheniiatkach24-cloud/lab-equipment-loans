@@ -24,3 +24,12 @@
 - Used AI assistance to prepare the container descriptions and ADR-001.
 - Checked consistency with the actors from Lab 1 and the sequence diagram from Lab 3.
 - Reviewed the architecture decisions and their consequences.
+
+## Lab 5 — Build and check
+
+- Used AI assistance to plan the Python HTTP API and SQLite database implementation.
+- Generated and reviewed the loan creation logic, equipment availability validation and state transition table.
+- Created automated tests for allowed and refused transitions, successful loan creation and unavailable equipment.
+- Used AI assistance to prepare the Lab 5 report and compare the implementation with models from Labs 1–4.
+- Ran the tests locally using Python 3.13.9. All 4 tests passed.
+- Verified successful HTTP request (201 Created), refused request (409 Conflict) and SQLite data persistence.
