@@ -1,30 +1,31 @@
-workspace "Name of Your System" "One sentence: what the system is for." {
+
+workspace "Lab Equipment Loans" "A system for requesting, managing and tracking university laboratory equipment loans." {
 
     model {
-        roleOne = person "Role One" "What this person wants from the system"
-        roleTwo = person "Role Two" "What this person wants from the system"
+        student = person "Student" "Browses available equipment and submits loan requests."
+        labAssistant = person "Lab Assistant" "Reviews loan requests, approves them and manages equipment issue and return."
 
-        yourSystem = softwareSystem "Name of Your System" "What the system does, in one sentence" {
-            webApp = container "Web App" "What the users see and do here" "HTML, JavaScript" "Browser"
-            api = container "API" "The business rules of the system" "Python"
-            database = container "Database" "What the system remembers" "SQLite" "Database"
+        loanSystem = softwareSystem "Lab Equipment Loans" "Manages laboratory equipment, loan requests and equipment returns." {
+            webApp = container "Web App" "Provides the interface for students and laboratory assistants." "HTML, CSS, JavaScript" "Browser"
+            api = container "API" "Validates loan requests, applies business rules and manages the loan lifecycle." "Python"
+            database = container "Database" "Stores students, laboratory assistants, equipment, categories and loan records." "SQLite" "Database"
         }
 
-        externalSystem = softwareSystem "External System" "What it does for your system" "External"
+        universitySignIn = softwareSystem "University Sign-in" "Authenticates users using university accounts." "External"
 
-        roleOne -> webApp "Does something with"
-        roleTwo -> webApp "Does something else with"
-        webApp -> api "Calls" "JSON/HTTP"
-        api -> database "Reads and writes" "SQL"
-        api -> externalSystem "Sends something through" "HTTPS"
+        student -> webApp "Browses equipment and submits loan requests"
+        labAssistant -> webApp "Reviews requests and manages equipment loans"
+        webApp -> api "Sends requests and receives results" "JSON/HTTP"
+        api -> database "Reads and writes equipment and loan data" "SQL"
+        webApp -> universitySignIn "Authenticates users through" "HTTPS"
     }
 
     views {
-        systemContext yourSystem "context" {
+        systemContext loanSystem "context" {
             include *
             autolayout tb
         }
-        container yourSystem "containers" {
+        container loanSystem "containers" {
             include *
             autolayout tb
         }
