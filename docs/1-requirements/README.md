@@ -1,3 +1,4 @@
+
 # Lab 1 — Requirements
 
 ## Use case diagram
@@ -8,33 +9,37 @@ Source: [use-case-diagram.puml](use-case-diagram.puml)
 
 | Actor | Kind | What they want from the system |
 |---|---|---|
-| **Role One** | primary, a person | _TODO_ |
-| **Role Two** | primary, a person | _TODO_ |
-| **External System** | supporting, an external system | _TODO: what the system uses it for_ |
+| Student | primary, a person | Browse equipment and request loans |
+| Lab Assistant | primary, a person | Manage equipment and process loan requests |
+| University Sign-in | supporting, an external system | Authenticate university students |
 
-## Use case specification: UC2 Do Something Else
-
-<!-- Replace the title with the number and the name of YOUR main use case — the same name as in the diagram. -->
+## Use case specification: UC1 Request Equipment Loan
 
 | Field | Content |
 |---|---|
-| **Primary actor** | _TODO: the actor who starts the use case_ |
-| **Level** | user goal |
-| **Precondition** | _TODO: what is already true before the use case starts (for example: the customer is signed in)_ |
-| **Success guarantee** | _TODO: what is true in the system after success — something you could check in the database_ |
+| Primary actor | Student |
+| Level | user goal |
+| Precondition | The student is authenticated and has access to the system. |
+| Success guarantee | A loan request is created with the status Requested. |
 
 **Main success scenario**
 
-1. _TODO: Role One does …_
-2. _TODO: System does …_
-3. _TODO_
-4. _TODO_
-5. _TODO_
+1. Student opens the equipment catalog.
+2. System displays available equipment.
+3. Student selects the required equipment.
+4. Student specifies the loan period.
+5. Student submits the loan request.
+6. System validates the request.
+7. System creates a loan record with the status Requested.
+8. System displays a confirmation message.
 
 **Extensions**
 
-- **2a.** _TODO: the condition_:
-  _TODO: what the system does. The use case continues at step … / The use case ends._
-- **4a.** _TODO_
+- **2a.** No equipment is available: The system informs the student. The use case ends.
+- **6a.** The selected equipment is unavailable for the requested period: The system displays an error. The use case ends.
+- **6b.** The loan period is invalid: The system asks the student to correct the dates. The use case continues at step 4.
 
-**Words used above.** _TODO (optional): every word that a reader could understand in two ways, with one meaning._
+**Words used above.**
+
+- Loan — a temporary issue of laboratory equipment to a student.
+- Available equipment — equipment that is not currently issued and can be borrowed.
