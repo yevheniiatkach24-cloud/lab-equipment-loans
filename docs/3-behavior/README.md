@@ -1,77 +1,89 @@
+
 # Lab 3 — Behavior
 
-## Sequence diagram: UC2 Do Something Else
-
-<!-- Replace the title with the number and the name of YOUR main use case — the one you specified in Lab 1. -->
+## Sequence diagram: UC2 Request Equipment Loan
 
 ```mermaid
 sequenceDiagram
-    actor User as Role One
+    actor Student
     participant Web as Web App
     participant API
     participant DB as Database
 
-    User->>Web: do something
-    Web->>API: POST /things
-    API->>DB: read what the rule needs
-    DB-->>API: rows
-    alt the rule says no
-        API-->>Web: 409 Conflict, with the reason
-        Web-->>User: shows the reason
-    else it is allowed
-        API->>DB: insert the thing
-        DB-->>API: saved
-        API-->>Web: 201 Created, with the thing
-        Web-->>User: shows the result
+    Student->>Web: Submit loan request
+    Web->>API: POST /loans
+    API->>DB: Check equipment availability
+    DB-->>API: Return availability
+
+    alt Equipment is unavailable
+        API-->>Web: 409 Conflict
+        Web-->>Student: Show unavailable message
+    else Loan period is invalid
+        API-->>Web: 400 Bad Request
+        Web-->>Student: Ask to correct dates
+    else Request is valid
+        API->>DB: Save loan with status Requested
+        DB-->>API: Return saved loan
+        API-->>Web: 201 Created
+        Web-->>Student: Show confirmation
     end
 ```
 
-How it follows the use case:
+### Use case mapping
 
-| Use case | In the diagram |
+| Use case step | Message in the diagram |
 |---|---|
-| steps _TODO_ | _TODO: which messages_ |
-| extension _TODO_ | _TODO: which branch of `alt`_ |
+| Steps 1-4: Browse equipment, select an item and specify the loan period | Student selects equipment and loan period |
+| Step 5: Submit the loan request | Submit loan request, POST /loans |
+| Step 6: Validate the request | Check equipment availability |
+| Step 7: Create the loan record | Save loan with status Requested |
+| Step 8: Display confirmation | Show confirmation |
+| Extension 6a: Equipment is unavailable | 409 Conflict |
+| Extension 6b: Loan period is invalid | 400 Bad Request |
 
-## State machine: SecondClass
-
-<!-- Replace SecondClass with the name of YOUR entity with a life cycle. -->
+## State machine: Loan
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> StateOne : create
-    StateOne --> StateTwo : eventOne [guard] / effect
-    StateOne --> StateFour : eventTwo
-    StateTwo --> StateThree : eventThree
-    StateThree --> [*]
-    StateFour --> [*]
+
+    [*] --> Requested : submitRequest
+
+    Requested --> Approved : approve [equipment is available] / notifyStudent
+    Requested --> Requested : approve [equipment is unavailable] / notifyStudent
+    Requested --> Rejected : reject / notifyStudent
+
+    Approved --> Issued : issue [equipment is available] / recordIssue
+    Approved --> Approved : issue [equipment is unavailable] / notifyLabAssistant
+
+    Issued --> Returned : returnEquipment / updateEquipmentAvailability
+
+    Returned --> [*]
+    Rejected --> [*]
 ```
 
-The states are the values of the enumeration in the [class diagram](../2-structure/README.md).
+The states are the values of the LoanStatus enumeration in the [class diagram](../2-structure/README.md).
 
 ## State-event table
 
-Every state meets every event. A cell says what happens: **→ State** (a transition), **reject** (the user gets an
-error, nothing changes), **ignore** (nothing changes, no error) or **n/a** (the event cannot occur in this state).
-No cell stays empty.
-
-| State \ Event | eventOne | eventTwo | eventThree |
-|---|---|---|---|
-| **StateOne** | → StateTwo, if the guard holds; else reject | → StateFour | _TODO_ |
-| **StateTwo** | _TODO_ | _TODO_ | → StateThree |
-| **StateThree** | _TODO_ | _TODO_ | _TODO_ |
-| **StateFour** | _TODO_ | _TODO_ | _TODO_ |
+| State / Event | approve | reject | issue | returnEquipment |
+|---|---|---|---|---|
+| Requested | → Approved, if available; otherwise remains Requested | → Rejected | reject | n/a |
+| Approved | ignore | reject | → Issued, if available; otherwise remains Approved | reject |
+| Issued | reject | reject | ignore | → Returned |
+| Returned | reject | reject | reject | ignore |
+| Rejected | reject | ignore | reject | n/a |
 
 ## Findings
 
 | # | Cell | What the table showed | Decision |
 |---|---|---|---|
-| **F1** | _TODO: State × event_ | _TODO: what you had not thought about_ | _TODO: what you decided, and what you changed in the diagram_ |
+| F1 | Approved × issue | Equipment may become unavailable after a request has been approved but before it is issued. | The system checks availability again when issuing equipment. If it is unavailable, the issue operation is rejected and the loan remains Approved. |
 
-## Tests that follow from the model (optional now — you automate at least one in Lab 5)
+## Tests that follow from the model
 
-| Test | Events | Expected | Covers |
+| Test | Events | Expected result | Covers |
 |---|---|---|---|
-| TC1 | _TODO_ | _TODO_ | the main path |
-| TC2 | _TODO_ | _TODO_ | a "reject" cell |
+| TC1 | submitRequest, approve, issue, returnEquipment | Requested → Approved → Issued → Returned | Main path |
+| TC2 | approve when equipment is unavailable | Operation is rejected; state remains Requested | Approval guard |
+| TC3 | issue when equipment is unavailable | Operation is rejected; state remains Approved | Finding F1 |
