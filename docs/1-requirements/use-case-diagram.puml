@@ -1,22 +1,34 @@
+
 @startuml use-case-diagram
 left to right direction
 skinparam packageStyle rectangle
 
-actor "Role One" as R1
-actor "Role Two" as R2
+actor "Student" as Student
+actor "Lab Assistant" as Assistant
 
-rectangle "Name of Your System" {
-  usecase "Do Something" as UC1
-  usecase "Do Something Else" as UC2
-  usecase "Do a Third Thing" as UC3
-  usecase "Do a Fourth Thing" as UC4
+rectangle "Lab Equipment Loans" {
+    usecase "Browse Available Equipment" as UC1
+    usecase "Request Equipment Loan" as UC2
+    usecase "Track Loan" as UC3
+    usecase "Return Equipment" as UC4
+    usecase "Manage Equipment" as UC5
+    usecase "Review Loan Requests" as UC6
+    usecase "Issue Equipment" as UC7
+    usecase "Record Equipment Return" as UC8
 }
 
-actor "External\nSystem" as Ext <<system>>
+actor "University Sign-in" as Auth <<system>>
 
-R1 -- UC1
-R1 -- UC2
-R2 -- UC3
-R2 -- UC4
-UC2 -- Ext
+Student -- UC1
+Student -- UC2
+Student -- UC3
+Student -- UC4
+
+Assistant -- UC5
+Assistant -- UC6
+Assistant -- UC7
+Assistant -- UC8
+
+UC2 -- Auth
+
 @enduml
