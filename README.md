@@ -1,5 +1,8 @@
 # Lab Equipment Loans
 
+- Student: Ткач Євгенія Василівна
+- Group: ІПЗ-33
+
 ## System Description
 
 Lab Equipment Loans is a system for managing laboratory equipment loans at a university. Students use the system to browse available equipment, submit loan requests and track their loans. Lab assistants use the system to manage equipment, approve requests and record equipment returns. The system replaces manual records and helps prevent equipment conflicts, missing items and overdue returns.
